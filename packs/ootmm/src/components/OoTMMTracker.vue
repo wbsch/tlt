@@ -72,9 +72,11 @@ import {
 import { OOTMM_MAP_DEFS } from '../data/maps';
 import type { MapDef } from '../data/maps/types';
 import {
+  getActiveChildrenForHost,
   getActiveEntranceKeys,
   getEdgeReverse,
 } from '../utils/entranceRandomization';
+import { matchesMapSettingsVisibility } from '../utils/mapSettingsVisibility';
 import {
   resolveEntranceBoundCodes,
   normalizeMapCodeList,
@@ -2086,12 +2088,11 @@ const mapSelectorVisibleEntranceCountByMap = computed(() => {
   const entrancesByMap = mapSelectorEntranceIdsByMap.value;
   if (entrancesByMap.size === 0) return byMap;
 
+  const settings = (trackerSettings.value ?? {}) as Record<string, unknown>;
   const reachFilter = entrancesReachabilityFilter.value;
   const mapFilter = entrancesMappingFilter.value;
   const reachableSet = reachableEntranceIdSet.value;
-  const activeKeys = getActiveEntranceKeys(
-    (trackerSettings.value ?? {}) as Record<string, unknown>,
-  );
+  const activeKeys = getActiveEntranceKeys(settings);
 
   const passesFilters = (key: string): boolean => {
     const isMapped = (entranceOverrides.value[key] ?? '').trim().length > 0;
@@ -2126,29 +2127,50 @@ const mapSelectorVisibleEntranceCountByMap = computed(() => {
       ) {
         continue;
       }
+      if (!matchesMapSettingsVisibility(marker.visibleWhen, settings)) {
+        continue;
+      }
 
       const displayMode = marker.entranceMenu.display ?? 'both';
-      const showsEntrances = displayMode !== 'exits';
-      const showsExits = displayMode !== 'entrances';
-      if (!showsEntrances && !showsExits) continue;
+      const rawEntranceIds = marker.entranceMenu.entranceIds
+        .map((srcId) => srcId.trim())
+        .filter((srcId) => srcId.length > 0);
+      const displayedKeys = new Set<string>();
 
-      const markerEntranceIds = new Set<string>();
-      for (const srcId of marker.entranceMenu.entranceIds) {
-        const trimmed = srcId.trim();
-        if (trimmed && activeKeys.has(trimmed)) {
-          markerEntranceIds.add(trimmed);
+      const addDisplayedKey = (key: string): void => {
+        if (displayedKeys.has(key)) return;
+        displayedKeys.add(key);
+        if (passesFilters(key)) {
+          count += 1;
+        }
+      };
+
+      for (const entranceId of rawEntranceIds) {
+        if (!activeKeys.has(entranceId)) continue;
+        const partnerKey = getEdgeReverse(entranceId);
+        // Mirrors the map marker rendering: one-way edges have no reverse
+        // key, so "exits" display mode falls back to the entrance itself.
+        const displayKeys =
+          displayMode === 'both'
+            ? partnerKey
+              ? [entranceId, partnerKey]
+              : [entranceId]
+            : displayMode === 'entrances'
+              ? [entranceId]
+              : [partnerKey ?? entranceId];
+        for (const key of displayKeys) {
+          addDisplayedKey(key);
         }
       }
 
-      for (const entranceId of markerEntranceIds) {
-        if (showsEntrances && passesFilters(entranceId)) {
-          count += 1;
-        }
-
-        // For display: "exits", count the partner (reverse) key.
-        const partnerKey = getEdgeReverse(entranceId);
-        if (showsExits && partnerKey && passesFilters(partnerKey)) {
-          count += 1;
+      // Hosted child entrances (e.g. wallmasters) are listed as entrance
+      // entries on the host marker regardless of its display mode.
+      for (const entranceId of rawEntranceIds) {
+        for (const childKey of getActiveChildrenForHost(
+          entranceId,
+          activeKeys,
+        )) {
+          addDisplayedKey(childKey);
         }
       }
     }
