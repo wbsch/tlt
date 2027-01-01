@@ -348,7 +348,9 @@ export const PERSIST_CONFIGS: Record<PersistStoreId, PersistConfig> = {
       'locationsSelectedCategory',
       'locationsReachabilityFilter',
       'locationsCollectionFilter',
-      'locationsShowUnshuffled',
+      'locationsShowUnshuffledOotSkulltulas',
+      'locationsShowUnshuffledMmSkulltulas',
+      'locationsShowUnshuffledMmStrayFairies',
       'locationsShowGossipStones',
       'entrancesReachabilityFilter',
       'entrancesMappingFilter',
@@ -392,8 +394,23 @@ export const PERSIST_CONFIGS: Record<PersistStoreId, PersistConfig> = {
         VALID_COLLECTION_FILTERS.has(raw.locationsCollectionFilter)
           ? { locationsCollectionFilter: raw.locationsCollectionFilter }
           : {}),
-        ...(typeof raw.locationsShowUnshuffled === 'boolean'
-          ? { locationsShowUnshuffled: raw.locationsShowUnshuffled }
+        ...(typeof raw.locationsShowUnshuffledOotSkulltulas === 'boolean'
+          ? {
+              locationsShowUnshuffledOotSkulltulas:
+                raw.locationsShowUnshuffledOotSkulltulas,
+            }
+          : {}),
+        ...(typeof raw.locationsShowUnshuffledMmSkulltulas === 'boolean'
+          ? {
+              locationsShowUnshuffledMmSkulltulas:
+                raw.locationsShowUnshuffledMmSkulltulas,
+            }
+          : {}),
+        ...(typeof raw.locationsShowUnshuffledMmStrayFairies === 'boolean'
+          ? {
+              locationsShowUnshuffledMmStrayFairies:
+                raw.locationsShowUnshuffledMmStrayFairies,
+            }
           : {}),
         ...(typeof raw.locationsShowGossipStones === 'boolean'
           ? { locationsShowGossipStones: raw.locationsShowGossipStones }

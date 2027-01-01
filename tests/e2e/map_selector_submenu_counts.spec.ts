@@ -24,7 +24,12 @@ async function normalizeMapVisibilityFilters(page: Page): Promise<void> {
     .getByRole('button', { name: 'All', exact: true })
     .click();
 
-  for (const label of ['Gossip Stones', 'Unshuffled']) {
+  for (const label of [
+    'Gossip Stones',
+    'Unshuffled Gold Skulltulas',
+    'Unshuffled Ocean/Swamp Skulltulas',
+    'Unshuffled Stray Fairies',
+  ]) {
     const checkbox = toolbar
       .locator('.map-toolbar-toggle-label')
       .filter({ hasText: label })

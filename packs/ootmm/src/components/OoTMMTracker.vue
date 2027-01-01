@@ -55,6 +55,7 @@ import { useLocationCodeLookup } from '../composables/useLocationCodeLookup';
 import {
   matchesLocationBaseVisibility,
   isLocationVisibleInSidebar,
+  getTokenToggleVisibility,
   type LocationVisibilityFilters,
 } from '../utils/locationVisibility';
 import {
@@ -751,7 +752,9 @@ const {
   locationsSelectedCategory,
   locationsReachabilityFilter,
   locationsCollectionFilter,
-  locationsShowUnshuffled,
+  locationsShowUnshuffledOotSkulltulas,
+  locationsShowUnshuffledMmSkulltulas,
+  locationsShowUnshuffledMmStrayFairies,
   locationsShowGossipStones,
   locationsShowSongEvents,
   entrancesReachabilityFilter,
@@ -991,12 +994,17 @@ const locationInfoById = computed(
       ]),
     ),
 );
+const tokenToggleVisibility = computed(() =>
+  getTokenToggleVisibility(trackerSettings.value as Record<string, unknown>),
+);
 const locationVisibilityFilters = computed<LocationVisibilityFilters>(() => ({
   searchQuery: locationsSearchQuery.value,
   selectedCategory: locationsSelectedCategory.value,
   reachabilityFilter: locationsReachabilityFilter.value,
   collectionFilter: locationsCollectionFilter.value,
-  showUnshuffled: locationsShowUnshuffled.value,
+  showUnshuffledOotSkulltulas: locationsShowUnshuffledOotSkulltulas.value,
+  showUnshuffledMmSkulltulas: locationsShowUnshuffledMmSkulltulas.value,
+  showUnshuffledMmStrayFairies: locationsShowUnshuffledMmStrayFairies.value,
   showGossipStones: locationsShowGossipStones.value,
 }));
 const sidebarStatsBaseFilters = computed<LocationVisibilityFilters>(() => ({
@@ -1004,7 +1012,9 @@ const sidebarStatsBaseFilters = computed<LocationVisibilityFilters>(() => ({
   selectedCategory: 'all',
   reachabilityFilter: 'all',
   collectionFilter: 'all',
-  showUnshuffled: false,
+  showUnshuffledOotSkulltulas: false,
+  showUnshuffledMmSkulltulas: false,
+  showUnshuffledMmStrayFairies: false,
   showGossipStones: false,
 }));
 const sidebarStats = computed(() => {
@@ -5531,9 +5541,35 @@ onBeforeUnmount(() => {
               role="group"
               aria-label="Location visibility toggles"
             >
-              <label class="map-toolbar-toggle-label">
-                <input v-model="locationsShowUnshuffled" type="checkbox" />
-                <span>Unshuffled Tokens/Fairies</span>
+              <label
+                v-if="tokenToggleVisibility.showUnshuffledOotSkulltulas"
+                class="map-toolbar-toggle-label"
+              >
+                <input
+                  v-model="locationsShowUnshuffledOotSkulltulas"
+                  type="checkbox"
+                />
+                <span>Unshuffled Gold Skulltulas</span>
+              </label>
+              <label
+                v-if="tokenToggleVisibility.showUnshuffledMmSkulltulas"
+                class="map-toolbar-toggle-label"
+              >
+                <input
+                  v-model="locationsShowUnshuffledMmSkulltulas"
+                  type="checkbox"
+                />
+                <span>Unshuffled Ocean/Swamp Skulltulas</span>
+              </label>
+              <label
+                v-if="tokenToggleVisibility.showUnshuffledMmStrayFairies"
+                class="map-toolbar-toggle-label"
+              >
+                <input
+                  v-model="locationsShowUnshuffledMmStrayFairies"
+                  type="checkbox"
+                />
+                <span>Unshuffled Stray Fairies</span>
               </label>
               <label class="map-toolbar-toggle-label">
                 <input v-model="locationsShowGossipStones" type="checkbox" />

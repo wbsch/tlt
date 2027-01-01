@@ -1,6 +1,7 @@
 import { legacyV1ToV2 } from './legacy';
 import { v2ToV3LocationRenames } from './locationRenames';
 import { v3ToV4SettingsChanges } from './settingsSplits';
+import { v4ToV5UiVisibilitySplit } from './uiVisibilitySplits';
 
 /**
  * A single persisted store payload. Store payloads are plain JSON objects:
@@ -33,6 +34,7 @@ export const STATE_MIGRATIONS: readonly StateMigration[] = [
   legacyV1ToV2,
   v2ToV3LocationRenames,
   v3ToV4SettingsChanges,
+  v4ToV5UiVisibilitySplit,
 ];
 
 /**

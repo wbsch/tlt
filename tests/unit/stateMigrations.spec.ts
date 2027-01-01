@@ -16,10 +16,10 @@ import {
 } from '@/stores/persist';
 
 describe('migration registry', () => {
-  it('has three steps today and LATEST_STATE_VERSION === 4', () => {
-    expect(STATE_MIGRATIONS).toHaveLength(3);
-    expect(STATE_MIGRATIONS.map((step) => step.version)).toEqual([1, 2, 3]);
-    expect(LATEST_STATE_VERSION).toBe(4);
+  it('has four steps today and LATEST_STATE_VERSION === 5', () => {
+    expect(STATE_MIGRATIONS).toHaveLength(4);
+    expect(STATE_MIGRATIONS.map((step) => step.version)).toEqual([1, 2, 3, 4]);
+    expect(LATEST_STATE_VERSION).toBe(5);
   });
 
   it('applies steps whose version is >= fromVersion (chaining)', () => {
@@ -303,6 +303,67 @@ describe('v3 → v4 settings changes', () => {
       3,
     );
     expect(result.trackerSettings).toEqual({ clocksMm: true });
+  });
+});
+
+describe('v4 → v5 unshuffled visibility toggle split', () => {
+  it('copies the legacy toggle value into all three category toggles', () => {
+    const migrated = migrateStateToLatest(
+      { locationsShowUnshuffled: false },
+      4,
+    );
+    expect(migrated).toEqual({
+      locationsShowUnshuffledOotSkulltulas: false,
+      locationsShowUnshuffledMmSkulltulas: false,
+      locationsShowUnshuffledMmStrayFairies: false,
+    });
+    expect(migrated).not.toHaveProperty('locationsShowUnshuffled');
+  });
+
+  it('keeps explicit split values and drops the legacy key', () => {
+    const migrated = migrateStateToLatest(
+      {
+        locationsShowUnshuffled: true,
+        locationsShowUnshuffledMmSkulltulas: false,
+      },
+      4,
+    );
+    expect(migrated).toEqual({
+      locationsShowUnshuffledOotSkulltulas: true,
+      locationsShowUnshuffledMmSkulltulas: false,
+      locationsShowUnshuffledMmStrayFairies: true,
+    });
+  });
+
+  it('leaves payloads without the legacy toggle untouched', () => {
+    const input = { locationsShowGossipStones: false };
+    const migrated = migrateStateToLatest(input, 4);
+    expect(migrated).toBe(input);
+  });
+
+  it('does not run for payloads already at version 5', () => {
+    const input = { locationsShowUnshuffled: true };
+    const migrated = migrateStateToLatest(input, 5);
+    expect(migrated).toBe(input);
+  });
+
+  it('is idempotent', () => {
+    const once = migrateStateToLatest({ locationsShowUnshuffled: false }, 4);
+    const twice = migrateStateToLatest({ ...once }, 4);
+    expect(twice).toEqual(once);
+  });
+
+  it('migrates through the store hydration allowlist', () => {
+    const result = sanitizePersistedStateForStore(
+      'ootmm-ui',
+      { locationsShowUnshuffled: false },
+      4,
+    );
+    expect(result).toEqual({
+      locationsShowUnshuffledOotSkulltulas: false,
+      locationsShowUnshuffledMmSkulltulas: false,
+      locationsShowUnshuffledMmStrayFairies: false,
+    });
   });
 });
 

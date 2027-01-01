@@ -129,9 +129,13 @@ async function normalizeMapVisibilityFilters(page: Page): Promise<void> {
     name: 'Location visibility toggles',
   });
   await expect(visibilityToggles).toBeVisible();
-  await visibilityToggles
-    .getByRole('checkbox', { name: 'Unshuffled Tokens/Fairies' })
-    .check();
+  for (const name of [
+    'Unshuffled Gold Skulltulas',
+    'Unshuffled Ocean/Swamp Skulltulas',
+    'Unshuffled Stray Fairies',
+  ]) {
+    await visibilityToggles.getByRole('checkbox', { name }).check();
+  }
   await visibilityToggles
     .getByRole('checkbox', { name: 'Gossip Stones' })
     .check();

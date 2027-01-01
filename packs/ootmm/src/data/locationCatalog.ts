@@ -7,14 +7,31 @@ import {
   type WorldLikeData,
 } from './locationCodeSource';
 
-export type LocationCatalogEntry = {
+export type LocationTokenFlags = {
+  isOotGoldSkulltula: boolean;
+  isMmSkulltula: boolean;
+  isMmStrayFairy: boolean;
+};
+
+export type LocationCatalogEntry = LocationTokenFlags & {
   id: string;
   name: string;
   category: string;
   area: string;
-  isSkulltulaToken: boolean;
-  isStrayFairy: boolean;
 };
+
+export function getTokenItemFlags(
+  itemId: string | undefined,
+): LocationTokenFlags {
+  const value = itemId ?? '';
+  return {
+    isOotGoldSkulltula: value === 'OOT_GS_TOKEN',
+    isMmSkulltula:
+      value === 'MM_GS_TOKEN_SWAMP' || value === 'MM_GS_TOKEN_OCEAN',
+    isMmStrayFairy:
+      value.startsWith('MM_STRAY_FAIRY_') && value !== 'MM_STRAY_FAIRY_TOWN',
+  };
+}
 
 type GameId = 'oot' | 'mm';
 type PoolRecord = {
@@ -81,13 +98,7 @@ function buildCatalog(): LocationCatalogEntry[] {
         name: fullLocationName,
         category,
         area: getAreaFromLocation(fullLocationName),
-        isSkulltulaToken:
-          itemId === 'OOT_GS_TOKEN' ||
-          itemId === 'MM_GS_TOKEN_SWAMP' ||
-          itemId === 'MM_GS_TOKEN_OCEAN',
-        isStrayFairy:
-          itemId.startsWith('MM_STRAY_FAIRY_') &&
-          itemId !== 'MM_STRAY_FAIRY_TOWN',
+        ...getTokenItemFlags(itemId),
       });
     }
   }
@@ -101,8 +112,9 @@ function buildCatalog(): LocationCatalogEntry[] {
       name: fullLocationName,
       category: 'None',
       area: getAreaFromLocation(fullLocationName),
-      isSkulltulaToken: false,
-      isStrayFairy: false,
+      isOotGoldSkulltula: false,
+      isMmSkulltula: false,
+      isMmStrayFairy: false,
     });
   }
 

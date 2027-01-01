@@ -27,7 +27,10 @@ import * as DataMod from '@ootmm/data';
 import { ITEM_DATABASE } from './data/items';
 import { getGridItemAutoSelectItemIds } from './data/itemIcons';
 import { resolveOotMqDungeonCodes } from './autotracker/mqDungeons';
-import { LOCATION_CODE_CATALOG } from './data/locationCatalog';
+import {
+  LOCATION_CODE_CATALOG,
+  getTokenItemFlags,
+} from './data/locationCatalog';
 import { isValidHintRegion } from './data/regionNames';
 import {
   computeEffectiveTrackedEntranceOverrides,
@@ -1517,14 +1520,7 @@ export class OoTMMTracker implements TrackerPack {
         const fullId = makeLocation(locId, worldId);
         if (!includeHidden && this.hiddenLocationIds.has(fullId)) continue;
         const itemId = item?.id;
-        const isSkulltulaToken =
-          itemId === 'OOT_GS_TOKEN' ||
-          itemId === 'MM_GS_TOKEN_SWAMP' ||
-          itemId === 'MM_GS_TOKEN_OCEAN';
-        const isStrayFairy =
-          typeof itemId === 'string' &&
-          itemId.startsWith('MM_STRAY_FAIRY_') &&
-          itemId !== 'MM_STRAY_FAIRY_TOWN';
+        const tokenFlags = getTokenItemFlags(itemId);
         const shuffled = this.computeIsShuffled(
           world,
           locId,
@@ -1538,8 +1534,7 @@ export class OoTMMTracker implements TrackerPack {
           name: locId,
           category: CHECKS_BY_LOCATION[locId]?.type ?? 'None',
           area: this.getAreaFromLocation(locId),
-          isSkulltulaToken,
-          isStrayFairy,
+          ...tokenFlags,
           isShuffled: shuffled,
           showWhenUnshuffled,
         });
@@ -1572,8 +1567,9 @@ export class OoTMMTracker implements TrackerPack {
         name: entry.name || entry.id,
         category: entry.category || 'None',
         area: entry.area || this.getAreaFromLocation(entry.name || entry.id),
-        isSkulltulaToken: entry.isSkulltulaToken,
-        isStrayFairy: entry.isStrayFairy,
+        isOotGoldSkulltula: entry.isOotGoldSkulltula,
+        isMmSkulltula: entry.isMmSkulltula,
+        isMmStrayFairy: entry.isMmStrayFairy,
       });
     }
     return Array.from(byId.values()).sort((a, b) => a.id.localeCompare(b.id));

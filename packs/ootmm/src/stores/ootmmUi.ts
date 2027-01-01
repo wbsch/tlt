@@ -31,7 +31,9 @@ export const useOoTMMUiStore = defineStore('ootmm-ui', () => {
   const locationsSelectedCategory = ref('all');
   const locationsReachabilityFilter = ref<ReachabilityFilter>('reachable');
   const locationsCollectionFilter = ref<CollectionFilter>('uncollected');
-  const locationsShowUnshuffled = ref(true);
+  const locationsShowUnshuffledOotSkulltulas = ref(true);
+  const locationsShowUnshuffledMmSkulltulas = ref(true);
+  const locationsShowUnshuffledMmStrayFairies = ref(true);
   const locationsShowGossipStones = ref(true);
   const locationsShowSongEvents = ref(true);
   const entrancesReachabilityFilter = ref<ReachabilityFilter>('reachable');
@@ -106,7 +108,9 @@ export const useOoTMMUiStore = defineStore('ootmm-ui', () => {
     locationsSelectedCategory.value = 'all';
     locationsReachabilityFilter.value = 'reachable';
     locationsCollectionFilter.value = 'uncollected';
-    locationsShowUnshuffled.value = true;
+    locationsShowUnshuffledOotSkulltulas.value = true;
+    locationsShowUnshuffledMmSkulltulas.value = true;
+    locationsShowUnshuffledMmStrayFairies.value = true;
     locationsShowGossipStones.value = true;
     locationsShowSongEvents.value = true;
     entrancesReachabilityFilter.value = 'reachable';
@@ -133,7 +137,9 @@ export const useOoTMMUiStore = defineStore('ootmm-ui', () => {
     locationsSelectedCategory,
     locationsReachabilityFilter,
     locationsCollectionFilter,
-    locationsShowUnshuffled,
+    locationsShowUnshuffledOotSkulltulas,
+    locationsShowUnshuffledMmSkulltulas,
+    locationsShowUnshuffledMmStrayFairies,
     locationsShowGossipStones,
     locationsShowSongEvents,
     entrancesReachabilityFilter,

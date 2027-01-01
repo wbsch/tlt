@@ -5,6 +5,7 @@ import type { LocationInfo } from '@/types/tracker';
 import { useOoTMMUiStore } from '../stores/ootmmUi';
 import { useOoTMMSessionStore } from '../stores/ootmmSession';
 import {
+  getTokenToggleVisibility,
   matchesLocationBaseVisibility,
   matchesLocationCollectionVisibility,
   matchesLocationReachabilityVisibility,
@@ -55,7 +56,9 @@ const {
   locationsSearchQuery: searchQuery,
   locationsSelectedCategory: selectedCategory,
   locationsReachabilityFilter: reachabilityFilter,
-  locationsShowUnshuffled: showUnshuffled,
+  locationsShowUnshuffledOotSkulltulas: showUnshuffledOotSkulltulas,
+  locationsShowUnshuffledMmSkulltulas: showUnshuffledMmSkulltulas,
+  locationsShowUnshuffledMmStrayFairies: showUnshuffledMmStrayFairies,
   locationsShowGossipStones: showGossipStones,
   locationsCollectionFilter: collectionFilter,
 } = storeToRefs(uiStore);
@@ -64,12 +67,17 @@ const { collectedLocationIds, trackerSettings, shopPrices } =
   storeToRefs(sessionStore);
 
 const collectedIdSet = computed(() => new Set(collectedLocationIds.value));
+const tokenToggleVisibility = computed(() =>
+  getTokenToggleVisibility(trackerSettings.value),
+);
 const visibilityFilters = computed<LocationVisibilityFilters>(() => ({
   searchQuery: searchQuery.value,
   selectedCategory: selectedCategory.value,
   reachabilityFilter: reachabilityFilter.value,
   collectionFilter: collectionFilter.value,
-  showUnshuffled: showUnshuffled.value,
+  showUnshuffledOotSkulltulas: showUnshuffledOotSkulltulas.value,
+  showUnshuffledMmSkulltulas: showUnshuffledMmSkulltulas.value,
+  showUnshuffledMmStrayFairies: showUnshuffledMmStrayFairies.value,
   showGossipStones: showGossipStones.value,
 }));
 
@@ -314,9 +322,26 @@ function updateShopPrice(loc: LocationInfo, rawValue: string) {
     </div>
 
     <div class="shuffle-toggle">
-      <label class="shuffle-toggle-label">
-        <input v-model="showUnshuffled" type="checkbox" />
-        <span>Show unshuffled Skulltulas & Dungeon Stray Fairies</span>
+      <label
+        v-if="tokenToggleVisibility.showUnshuffledOotSkulltulas"
+        class="shuffle-toggle-label"
+      >
+        <input v-model="showUnshuffledOotSkulltulas" type="checkbox" />
+        <span>Show unshuffled Gold Skulltulas</span>
+      </label>
+      <label
+        v-if="tokenToggleVisibility.showUnshuffledMmSkulltulas"
+        class="shuffle-toggle-label"
+      >
+        <input v-model="showUnshuffledMmSkulltulas" type="checkbox" />
+        <span>Show unshuffled Ocean/Swamp Skulltulas</span>
+      </label>
+      <label
+        v-if="tokenToggleVisibility.showUnshuffledMmStrayFairies"
+        class="shuffle-toggle-label"
+      >
+        <input v-model="showUnshuffledMmStrayFairies" type="checkbox" />
+        <span>Show unshuffled Stray Fairies</span>
       </label>
       <label class="shuffle-toggle-label">
         <input v-model="showGossipStones" type="checkbox" />

@@ -139,11 +139,14 @@ export interface LocationInfo {
   /** Icon identifier */
   icon?: string;
 
-  /** True if this location is a Skulltula token check */
-  isSkulltulaToken?: boolean;
+  /** True if this location is an OoT Gold Skulltula check */
+  isOotGoldSkulltula?: boolean;
 
-  /** True if this location is a Stray Fairy check */
-  isStrayFairy?: boolean;
+  /** True if this location is an MM Ocean or Swamp Skulltula check */
+  isMmSkulltula?: boolean;
+
+  /** True if this location is an MM Stray Fairy check */
+  isMmStrayFairy?: boolean;
 
   /** True if this location is a Gossip Stone */
   isGossipStone?: boolean;
