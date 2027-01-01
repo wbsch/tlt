@@ -528,7 +528,7 @@ const { resolveCodeToCheckIds } = useLocationCodeLookup(
 );
 
 const {
-  allEntrances: allDungeonEntrances,
+  allEntrancesForDev: allDevDungeonEntrances,
   activeEntrances: activeDungeonEntrances,
   mapFilteredEntrances: filteredDungeonEntrances,
   destinationOptionsForEntrance,
@@ -1183,7 +1183,7 @@ const markerViewModels = computed<MarkerRuntime[]>(() => {
         : 'both';
       const hasEntranceBinding = submenuSourceEntranceIds.length > 0;
       const entrancesForVisibility = props.devMode
-        ? allDungeonEntrances.value
+        ? allDevDungeonEntrances.value
         : activeDungeonEntrances.value;
       const activeEntranceById = new Map(
         entrancesForVisibility.map((entry) => [entry.key, entry]),
@@ -1198,7 +1198,7 @@ const markerViewModels = computed<MarkerRuntime[]>(() => {
       );
       // Dev-mode: exit entries for ALL entrances (not just active ones)
       const devExitEntries = props.devMode
-        ? allDungeonEntrances.value
+        ? allDevDungeonEntrances.value
             .map((entrance) => {
               const exitKey = getEdgeReverse(entrance.key);
               if (!exitKey) return null;

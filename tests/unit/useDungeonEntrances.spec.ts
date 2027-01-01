@@ -1381,4 +1381,33 @@ describe('useDungeonEntrances', () => {
     expect(values.has('OOT_HOUSE_MIDO')).toBe(true);
     expect(values.has('OOT_HOUSE_LINK')).toBe(false);
   });
+
+  it('keeps disabled one-way and game-link entrances in the dev entrance list', () => {
+    const sessionStore = useOoTMMSessionStore();
+    useOoTMMUiStore();
+
+    sessionStore.trackerSettings = {
+      games: 'ootmm',
+      erOneWays: 'none',
+      erOneWaysWaterVoids: false,
+    };
+
+    const entrances = useDungeonEntrances();
+    const activeKeys = new Set(
+      entrances.allEntrances.value.map((entry) => entry.key),
+    );
+    const devKeys = new Set(
+      entrances.allEntrancesForDev.value.map((entry) => entry.key),
+    );
+
+    expect(activeKeys.has('MM_VOID_GREAT_BAY')).toBe(false);
+    expect(activeKeys.has('OOT_MARKET_FROM_MASK_SHOP')).toBe(false);
+    expect(devKeys.has('MM_VOID_GREAT_BAY')).toBe(true);
+    expect(devKeys.has('MM_VOID_ZORA_CAPE')).toBe(true);
+    expect(devKeys.has('OOT_LAKE_HYLIA_FROM_VALLEY')).toBe(true);
+    expect(devKeys.has('OOT_LOST_WOODS_FROM_LOST_WOODS_NORTH')).toBe(true);
+    expect(devKeys.has('OOT_SHOP_MASKS')).toBe(true);
+    expect(devKeys.has('OOT_MARKET_FROM_MASK_SHOP')).toBe(true);
+    expect(devKeys.has('MM_CLOCK_TOWER_FROM_CLOCK_TOWN')).toBe(true);
+  });
 });

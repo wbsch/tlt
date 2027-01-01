@@ -260,6 +260,32 @@ export function useDungeonEntrances() {
     return (entranceOverrides.value[entranceKey] ?? '').trim().length > 0;
   }
 
+  function createEntranceEntry(
+    key: string,
+    data: EntranceData,
+    pool: TrackedEntrancePool,
+  ): DungeonEntranceEntry {
+    return {
+      key,
+      label: entranceLabel(key, data, pool),
+      displayLabel: entranceDisplayLabel(key, data, pool),
+      optionLabel: entranceOptionLabel(key, data, pool),
+      game: data.game as 'oot' | 'mm',
+      type: data.type,
+      pool,
+    };
+  }
+
+  function sortEntranceEntries(
+    entries: DungeonEntranceEntry[],
+  ): DungeonEntranceEntry[] {
+    entries.sort((a, b) => {
+      if (a.game !== b.game) return a.game === 'oot' ? -1 : 1;
+      return a.label.localeCompare(b.label);
+    });
+    return entries;
+  }
+
   const allDungeonEntrances = computed<DungeonEntranceEntry[]>(() => {
     const gamesMode = String(trackerSettings.value?.games ?? 'ootmm');
     const isOotmm = gamesMode === 'ootmm';
@@ -284,15 +310,7 @@ export function useDungeonEntrances() {
               key,
               trackerSettings.value ?? {},
             ) ?? 'interior';
-          entries.push({
-            key,
-            label: entranceLabel(key, data, gameLinkPool),
-            displayLabel: entranceDisplayLabel(key, data, gameLinkPool),
-            optionLabel: entranceOptionLabel(key, data, gameLinkPool),
-            game: data.game as 'oot' | 'mm',
-            type: data.type,
-            pool: gameLinkPool,
-          });
+          entries.push(createEntranceEntry(key, data, gameLinkPool));
         }
         continue;
       }
@@ -311,21 +329,39 @@ export function useDungeonEntrances() {
         trackerSettings.value ?? {},
       );
       if (!pool) continue;
-      entries.push({
-        key,
-        label: entranceLabel(key, data, pool),
-        displayLabel: entranceDisplayLabel(key, data, pool),
-        optionLabel: entranceOptionLabel(key, data, pool),
-        game: data.game as 'oot' | 'mm',
-        type: data.type,
-        pool,
-      });
+      entries.push(createEntranceEntry(key, data, pool));
     }
-    entries.sort((a, b) => {
-      if (a.game !== b.game) return a.game === 'oot' ? -1 : 1;
-      return a.label.localeCompare(b.label);
-    });
-    return entries;
+    return sortEntranceEntries(entries);
+  });
+
+  /**
+   * Unfiltered entrance list for the map dev mode: includes entrances whose
+   * settings are disabled (e.g. one-way branches) and both game-link keys so
+   * every entrance-backed map marker can be inspected.
+   */
+  const allEntrancesForDev = computed<DungeonEntranceEntry[]>(() => {
+    const settings = trackerSettings.value ?? {};
+    const entries: DungeonEntranceEntry[] = [];
+    for (const [key, data] of Object.entries(ENTRANCES_RAW)) {
+      if (
+        INTERIOR_GAME_LINK_SOURCE_KEYS.has(key) ||
+        INTERIOR_GAME_LINK_EXIT_KEYS.has(key)
+      ) {
+        const gameLinkPool =
+          getTrackedEntrancePool(data.type, key, settings, {
+            includeDisabledOneWays: true,
+          }) ?? 'interior';
+        entries.push(createEntranceEntry(key, data, gameLinkPool));
+        continue;
+      }
+
+      const pool = getTrackedEntrancePool(data.type, key, settings, {
+        includeDisabledOneWays: true,
+      });
+      if (!pool) continue;
+      entries.push(createEntranceEntry(key, data, pool));
+    }
+    return sortEntranceEntries(entries);
   });
 
   const activeEntrances = computed<DungeonEntranceEntry[]>(() => {
@@ -1003,6 +1039,7 @@ export function useDungeonEntrances() {
     sections,
     hasAvailableSections,
     allEntrances: allDungeonEntrances,
+    allEntrancesForDev,
     activeEntrances,
     filteredEntrances,
     reachabilityStats,

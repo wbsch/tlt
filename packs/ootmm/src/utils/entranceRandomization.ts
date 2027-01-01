@@ -458,6 +458,7 @@ export function getTrackedEntrancePool(
   type: string,
   key?: string,
   settings?: Record<string, unknown>,
+  options?: { includeDisabledOneWays?: boolean },
 ): TrackedEntrancePool | null {
   const overworldEnabled = String(settings?.erOverworld ?? 'none') !== 'none';
   const noPolarity = Boolean(settings?.erNoPolarity);
@@ -506,16 +507,15 @@ export function getTrackedEntrancePool(
   if (ONE_WAY_TYPES.has(type)) {
     // song/statue: only return 'one-way' if erOneWays is active AND sub-toggle is on
     const subKey = ONE_WAY_SUB_SETTING_BY_TYPE[type];
-    if (
-      subKey &&
+    const oneWayDisabled =
+      Boolean(subKey) &&
       (!settings?.erOneWays ||
         settings.erOneWays === 'none' ||
-        !settings[subKey])
-    ) {
-      // Fall through to WARP_TYPES check below for song/statue
-    } else {
+        !settings[subKey]);
+    if (options?.includeDisabledOneWays || !oneWayDisabled) {
       return 'one-way';
     }
+    // Fall through to WARP_TYPES check below for song/statue
   }
   if (WARP_TYPES.has(type)) return 'warp';
   if (WALLMASTER_TYPES.has(type)) return 'wallmaster';
