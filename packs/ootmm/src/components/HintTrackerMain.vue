@@ -36,6 +36,10 @@ import {
   isWotHItemInGrid,
   WOTH_BOTTLE_CONTENT_BASE_ITEM_IDS,
 } from '../utils/wothItems';
+import {
+  buildPathHintExcludedLocationIds,
+  normalizeHintLocationName as normalizeLocationName,
+} from '../utils/pathHintExclusions';
 
 const sessionStore = useOoTMMSessionStore();
 const {
@@ -105,10 +109,6 @@ function setAlwaysSometimesFormItem(index: number, value: string) {
 /** All item IDs recorded on an Always/Sometimes hint */
 function getHintItems(hint: RecordedItemExactHint): string[] {
   return [hint.itemId, ...(hint.extraItemIds ?? [])];
-}
-
-function normalizeLocationName(value: string): string {
-  return value.toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
 /** Build a lookup from normalized location name → runtime location IDs. */
@@ -344,6 +344,22 @@ const shuffledLocationIdSet = computed(
     ),
 );
 
+/**
+ * Locations that must not surface as Path/WotH candidates because another
+ * hint already points at them. Fixed hint locations are excluded from the
+ * start; Always/Sometimes and regional (non-Moon) hints only exclude their
+ * locations once the player has recorded (found) that hint.
+ */
+const pathHintExcludedLocationIdSet = computed(() =>
+  buildPathHintExcludedLocationIds({
+    locations: allLocations.value,
+    alwaysSometimesHints: hintTracker.value.alwaysSometimesHints,
+    regionHints: hintTracker.value.regionHints,
+    placements: spoilerPlacements.value,
+    regionLocationMap: regionLocationMap.value,
+  }),
+);
+
 // ── Item name lookup (pool-aware, with game prefixes for ambiguous names) ──
 const hintItemEntries = computed(() =>
   getHintItemEntries(
@@ -458,13 +474,15 @@ function getItemsInRegion(regionId: string): Array<{
   // represent (maps, compasses, junk...) or items at fixed/vanilla locations
   // (e.g. a Goron Tunic bought from a shop). Items OoTMM can never use as Way
   // of the Hero targets (dungeon keys, skulltula tokens, stray fairies) are
-  // excluded too.
+  // excluded too, as are locations ruled out by fixed hints or recorded
+  // Always/Sometimes/regional hints.
   const seen = new Set<string>();
   return all
     .filter((item) => {
       if (
         !collectedLocationIdSet.value.has(item.locationId) ||
         !shuffledLocationIdSet.value.has(item.locationId) ||
+        pathHintExcludedLocationIdSet.value.has(item.locationId) ||
         !isWotHItemInGrid(item.itemId, hintGridItemIdSet.value) ||
         isWotHExcludedItemId(item.itemId)
       ) {

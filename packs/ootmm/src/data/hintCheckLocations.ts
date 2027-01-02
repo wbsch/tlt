@@ -5,6 +5,35 @@
 
 import type { HintCheckDef } from './hintTypes';
 
+/**
+ * Locations that always carry a static hint in OoTMM, regardless of the
+ * configured hint settings. Mirrors `FIXED_HINTS_LOCATIONS` in
+ * `OoTMM/packages/logic/src/hints.ts`.
+ */
+export const FIXED_HINT_LOCATIONS: string[] = [
+  'OOT Skulltula House 100 Tokens',
+  'OOT Skulltula House 10 Tokens',
+  'OOT Skulltula House 20 Tokens',
+  'OOT Skulltula House 30 Tokens',
+  'OOT Skulltula House 40 Tokens',
+  'OOT Skulltula House 50 Tokens',
+  'OOT Hyrule Field Ocarina of Time',
+  'OOT Hyrule Field Song of Time',
+  'MM Laboratory Zora Song',
+  'MM Moon Fierce Deity Mask',
+  'MM Woodfall Great Fairy',
+  'MM Snowhead Great Fairy',
+  'MM Great Bay Great Fairy',
+  'MM Ikana Great Fairy',
+  'MM Goron Powder Keg',
+  'MM Waterfall Rapids Beaver Race 1',
+  'MM Waterfall Rapids Beaver Race 2',
+  'MM Swamp Spider House Mask of Truth',
+  'MM Ocean Spider House Wallet',
+  'MM Clock Town Great Fairy',
+  'MM Clock Town Great Fairy Alt',
+];
+
 export const ALWAYS_HINT_CHECKS: HintCheckDef[] = [
   {
     id: 'OOT_FROGS_FINAL',

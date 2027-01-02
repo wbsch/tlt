@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ALWAYS_HINT_CHECKS,
+  FIXED_HINT_LOCATIONS,
   SOMETIMES_HINT_CHECKS,
   findHintCheckById,
   getAvailableHintChecks,
@@ -42,6 +43,13 @@ describe('hint check location codes', () => {
       }
     }
     expect(unknown, 'unknown location codes').toEqual([]);
+  });
+
+  it('maps every fixed hint location to a known tracker location', () => {
+    const unknown = FIXED_HINT_LOCATIONS.filter(
+      (name) => !catalogNames.has(normalize(name)),
+    );
+    expect(unknown, 'unknown fixed hint locations').toEqual([]);
   });
 
   it('resolves the Great Bay Temple Wart hint to the Ice Arrow check', () => {
