@@ -705,7 +705,11 @@ export function isTrackedDestinationAllowedForSource(
   const sourceData = ENTRANCES_RAW[sourceKey];
   if (!sourceData) return false;
 
-  const sourcePool = getTrackedEntrancePool(sourceData.type, sourceKey);
+  const sourcePool = getTrackedEntrancePool(
+    sourceData.type,
+    sourceKey,
+    settings,
+  );
   if (sourcePool === 'wallmaster') {
     const dstData = ENTRANCES_RAW[destinationKey];
     if (!dstData) return false;

@@ -88,4 +88,24 @@ describe('tracker aliased entrance wiring', () => {
 
     expect('MM Stock Pot Inn Roof' in owlExits).toBe(true);
   }, 30000);
+
+  it('wires a one-way entrance to a dungeon destination while dungeon ER is off', async () => {
+    const tracker = new OoTMMTracker();
+    await tracker.initialize({
+      games: 'ootmm',
+      erOneWays: 'full',
+      erOneWaysAnywhere: true,
+      erOneWaysMajor: true,
+      plando: {
+        entrances: {
+          MM_SWAMP_FROM_IKANA_CANYON: 'MM_TEMPLE_WOODFALL',
+        },
+      },
+    } as Parameters<OoTMMTracker['initialize']>[0]);
+
+    const worlds = (tracker as unknown as { worlds: WorldWithAreas[] }).worlds;
+    const oneWayExits = worlds[0].areas['MM Ikana Valley']?.exits ?? {};
+
+    expect('MM Woodfall Temple' in oneWayExits).toBe(true);
+  }, 30000);
 });
