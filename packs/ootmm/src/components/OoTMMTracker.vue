@@ -2266,6 +2266,11 @@ watch(coopConnectionState, (state) => {
 watch(
   preCompletedEnabled,
   () => {
+    // Skip while the tracker is (re)initializing with persisted settings:
+    // before those settings (e.g. boss ER entrance overrides) are applied, the
+    // tracker still reports the default dungeon membership, and applying it
+    // here would auto-collect checks that a later apply removes again.
+    if (isApplyingSettings.value) return;
     sessionStore.applyPreCompletedDungeons();
   },
   { immediate: true },
